@@ -1,4 +1,5 @@
 import { queryDNBISBN } from './dnb.js';
+import { queryGoogleISBN } from './google.js';
 import { queryOLISBN } from './openlibrary.js';
 
 export const providers = {
@@ -11,6 +12,11 @@ export const providers = {
         function: queryDNBISBN,
         short: "dnb",
         name: "DNB"
+    },
+    "google": {
+        function: queryGoogleISBN,
+        short: "gb",
+        name: "Google Books"
     }
 }
 
