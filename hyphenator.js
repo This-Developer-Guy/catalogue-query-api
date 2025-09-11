@@ -1,3 +1,5 @@
+import { validateISBN } from './validate_isbn.js'
+
 let isbnRanges = null;
 let loadingPromise = null;
 
@@ -89,16 +91,24 @@ async function hyphenateIsbnAPI(isbn) {
 
     const data = await resp.json();
     if (!data.hyphenean) throw new Error("BookChecker API returned invalid data");
-
-    return data.hyphenean;
+    if (!data.hyphenisbn) throw new Error("BookChecker API returned invalid data");
+    if (isbn.length > 10) {
+        return data.hyphenean;
+    } else {
+        return data.hyphenisbn;
+    }
 }
 
 
 export async function hyphenate_isbn(isbn) {
-    try {
-        return await hyphenateIsbnLocal(isbn);
-    } catch (err) {
-        console.warn("Local hyphenator failed, using BookChecker API:", err.message);
-        return await hyphenateIsbnAPI(isbn);
+    if (validateISBN(isbn)) {
+        try {
+            return await hyphenateIsbnLocal(isbn);
+        } catch (err) {
+            console.warn("Local hyphenator failed, using BookChecker API:", err.message);
+            return await hyphenateIsbnAPI(isbn);
+        }
+    } else {
+        throw new Error("Invalid ISBN");
     }
 }
